@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>पुराना प्रिंटिंग प्रेस - Animated Video</title>
+    <style>
+        body {
+            background-color: #09090b;
+            color: #e0e0e0;
+            font-family: sans-serif;
+            margin: 0;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        #stage-container {
+            position: sticky;
+            top: 10px;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: #111;
+            padding: 12px;
+            border-radius: 12px;
+            border: 2px solid #333;
+        }
+        canvas {
+            background: #141418;
+            border-radius: 8px;
+            max-width: 100%;
+            border: 1px solid #444;
+        }
+        #controls {
+            margin-top: 12px;
+            display: flex;
+            gap: 10px;
+        }
+        button {
+            background: #ff6b00;
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            font-size: 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        button#stopBtn { background: #d9534f; }
+        #script-container {
+            max-width: 680px;
+            margin-top: 20px;
+            line-height: 1.7;
+            font-size: 16px;
+            padding-bottom: 80px;
+        }
+        .scene-line {
+            padding: 10px 15px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            border-left: 4px solid transparent;
+            opacity: 0.5;
+        }
+        .active-line {
+            background-color: #1e1e24;
+            border-left: 4px solid #ff6b00;
+            opacity: 1;
+        }
+        .heading { color: #ffcc00; font-weight: bold; }
+        .character { color: #00d2ff; font-weight: bold; }
+        .dialogue { color: #ffffff; font-style: italic; }
+        .action { color: #bbbbbb; }
+        .shake { animation: shakeAnim 0.4s ease-in-out; }
+        @keyframes shakeAnim {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            50% { transform: translateX(10px); }
+            75% { transform: translateX(-10px); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="stage-container">
+        <canvas id="sceneCanvas" width="680" height="320"></canvas>
+        <div id="controls">
+            <button onclick="startStory()">▶ प्ले करें (Voice + Animation)</button>
+            <button id="stopBtn" onclick="stopStory()">⏹ रोकें</button>
+        </div>
+    </div>
+
+    <div id="script-container"></div>
+
+    <script>
+        const scriptData = [
+            { type: "heading", speaker: "narrator", text: "INT. पुराना प्रिंटिंग प्रेस - रात 01:15", pitch: 0.9, rate: 0.9, fx: "rain" },
+            { type: "action", speaker: "narrator", text: "बरसात की आवाज़। दीवारों पर पीली रोशनी टिमटिमा रही है। कबीर अपनी जेब से एक पीतल का कम्पास निकालता है—सुई पागलों की तरह घूम रही है।", pitch: 1.0, rate: 1.0, fx: "rain" },
+            { type: "dialogue", speaker: "kabir", name: "कबीर (धीमी आवाज़ में)", text: "यहाँ कोई मशीन नहीं चल रही... फिर ये हवा क्यों जल रही है?", pitch: 0.85, rate: 0.9, fx: "rain" },
+            { type: "action", speaker: "narrator", text: "अचानक ज़मीन पर फैली स्याही ऊपर उठती है और एक जलती हुई तलवार का रूप ले लेती है। माया छत के बीम से कूदती है, हाथ में चॉक का टुकड़ा। वह हवा में एक गोल घेरा खींचती है।", pitch: 1.0, rate: 1.05, fx: "sword" },
+            { type: "dialogue", speaker: "maya", name: "माया", text: "झुक जाओ! ये इंक-ब्लेड नाम नहीं पूछता!", pitch: 1.3, rate: 1.1, fx: "shake" },
+            { type: "action", speaker: "narrator", text: "कबीर पीछे लुढ़कता है। तलवार दीवार में धँसती है—कोई चिंगारी नहीं, बस काला धुआँ।", pitch: 1.0, rate: 1.0, fx: "shake" },
+            { type: "dialogue", speaker: "kabir", name: "कबीर (पिस्तौल तानते हुए)", text: "तुम कौन हो? और ये जादू-वादू कब से बैलिस्टिक से तेज़ हो गया?", pitch: 0.85, rate: 1.0, fx: "rain" },
+            { type: "dialogue", speaker: "maya", name: "माया (मुस्कुराते हुए, साँस फुलाए)", text: "जिस दिन शहर की नींव में पहला ताबीज़ गड़ा था। अब गोली छोड़ो, वरना ये प्रेस हम दोनों को किताब बना देगा।", pitch: 1.25, rate: 1.05, fx: "rain" },
+            { type: "heading", speaker: "narrator", text: "EXT. प्रेस की गली - लगातार", pitch: 0.9, rate: 0.95, fx: "guards" },
+            { type: "action", speaker: "narrator", text: "दरवाज़ा टूटता है। तीन नकाबपोश 'साया-गार्ड्स' अंदर आते हैं। उनकी आँखों में नीली चमक है।", pitch: 1.0, rate: 1.0, fx: "guards" },
+            { type: "action", speaker: "narrator", text: "कबीर दो पर गोलियाँ चलाता है—गोलियाँ हवा में रुक जाती हैं। माया ज़मीन पर हाथ मारती है; स्याही की लहर गार्ड्स के पैरों को जकड़ लेती है।", pitch: 1.0, rate: 1.05, fx: "shake" },
+            { type: "dialogue", speaker: "maya", name: "माया (कबीर की तरफ फेंकते हुए)", text: "ये पकड़ो! इसे तोड़ना मत, वरना तुम्हारा अतीत बाहर आ जाएगा।", pitch: 1.3, rate: 1.1, fx: "rain" },
+            { type: "action", speaker: "narrator", text: "कबीर एक चमड़े का लॉकेट लपकता है। अंदर एक आधी जली हुई फ़ाइल है—जिस पर कबीर के पिता का नाम लिखा है।", pitch: 1.0, rate: 0.95, fx: "rain" },
+            { type: "dialogue", speaker: "kabir", name: "कबीर (हैरान)", text: "ये... ये कैसे?", pitch: 0.85, rate: 0.85, fx: "rain" },
+            { type: "action", speaker: "narrator", text: "तभी प्रेस के बीचों-बीच एक काला भँवर खुलता है। अंदर से एक आवाज़ गूँजती है।", pitch: 0.8, rate: 0.9, fx: "vortex" },
+            { type: "dialogue", speaker: "vo", name: "आवाज़ (V.O.)", text: "पहला ताला टूट चुका है, कबीर। अब बताओ... तुम शहर बचाओगे या अपने बाप का गुनाह?", pitch: 0.6, rate: 0.85, fx: "vortex" }
+        ];
+
+        const container = document.getElementById("script-container");
+        const canvas = document.getElementById("sceneCanvas");
+        const ctx = canvas.getContext("2d");
+
+        let currentIndex = 0;
+        let isPlaying = false;
+        let activeSpeaker = "none";
+        let currentFx = "rain";
+        let currentSubtitle = "";
+        let frameCount = 0;
+
+        const raindrops = Array.from({ length: 65 }, () => ({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            speed: 4 + Math.random() * 4
+        }));
+
+        scriptData.forEach((item, index) => {
+            const div = document.createElement("div");
+            div.className = `scene-line ${item.type}`;
+            div.id = `line-${index}`;
+            div.innerHTML = item.name 
+                ? `<div class="character">${item.name}</div><div class="dialogue">"${item.text}"</div>` 
+                : item.text;
+            container.appendChild(div);
+        });
+
+        function drawCharacter(x, y, name, color, isSpeaking, isFemale) {
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.arc(x, y + 60, 34, Math.PI, 0);
+            ctx.fill();
+
+            ctx.fillStyle = "#f1c27d";
+            ctx.beginPath();
+            ctx.arc(x, y, 25, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = "#111";
+            ctx.beginPath();
+            ctx.arc(x, y - 5, 26, Math.PI, 0);
+            if (isFemale) {
+                ctx.fillRect(x - 26, y - 5, 8, 42);
+                ctx.fillRect(x + 18, y - 5, 8, 42);
+            }
+            ctx.fill();
+
+            ctx.fillStyle = "#000";
+            ctx.beginPath();
+            ctx.arc(x - 8, y - 4, 3, 0, Math.PI * 2);
+            ctx.arc(x + 8, y - 4, 3, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = "#900";
+            ctx.beginPath();
+            let mouthHeight = isSpeaking ? (2 + Math.abs(Math.sin(frameCount * 0.35)) * 8) : 1.5;
+            ctx.ellipse(x, y + 10, 7, mouthHeight, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = isSpeaking ? "#ffcc00" : "#aaa";
+            ctx.font = "bold 14px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText(name, x, y + 80);
+        }
+
+        function drawSubtitles(text) {
+            if (!text) return;
+            ctx.fillStyle = "rgba(0, 0, 0, 0.75)";
+            ctx.fillRect(10, canvas.height - 50, canvas.width - 20, 40);
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "14px sans-serif";
+            ctx.textAlign = "center";
+            let displayTxt = text.length > 75 ? text.substring(0, 75) + "..." : text;
+            ctx.fillText(displayTxt, canvas.width / 2, canvas.height - 25);
+        }
+
+        function animateScene() {
+            frameCount++;
+            ctx.fillStyle = "#141418";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            let flicker = Math.sin(frameCount * 0.2) * 0.05 + 0.12;
+            ctx.fillStyle = `rgba(255, 190, 0, ${flicker})`;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.strokeStyle = "rgba(174, 194, 224, 0.4)";
+            ctx.lineWidth = 1.5;
+            raindrops.forEach(drop => {
+                ctx.beginPath();
+                ctx.moveTo(drop.x, drop.y);
+                ctx.lineTo(drop.x - 2, drop.y + 12);
+                ctx.stroke();
+                drop.y += drop.speed;
+                if (drop.y > canvas.height) {
+                    drop.y = 0;
+                    drop.x = Math.random() * canvas.width;
+                }
+            });
+
+            if (currentFx === "sword") {
+                ctx.strokeStyle = "#ff4500";
+                ctx.lineWidth = 6;
+                ctx.beginPath();
+                ctx.moveTo(340, 200);
+                ctx.lineTo(340, 45 + Math.sin(frameCount * 0.2) * 10);
+                ctx.stroke();
+            } else if (currentFx === "guards") {
+                [280, 340, 400].forEach(gx => {
+                    ctx.fillStyle = "#050505";
