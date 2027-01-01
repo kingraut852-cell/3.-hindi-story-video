@@ -1,4 +1,4 @@
-name: Auto Hindi Dubbing Generator
+name: Auto Hindi Dubbing & Video
 
 on:
   push:
@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  build-audio:
+  build-video:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
@@ -17,14 +17,16 @@ jobs:
         with:
           python-version: '3.10'
 
-      - name: Install Edge-TTS
-        run: pip install edge-tts
+      - name: Install FFmpeg & Edge-TTS
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install edge-tts
 
-      - name: Generate Hindi Dubbing MP3
+      - name: Generate Final MP4 Video
         run: python dub_story.py
 
-      - name: Upload Dubbed Audio
+      - name: Upload Final Video
         uses: actions/upload-artifact@v4
         with:
-          name: Hindi-Dubbed-Audio
-          path: hindi_dubbing.mp3
+          name: Hindi-Story-Final-Video
+          path: final_video.mp4
